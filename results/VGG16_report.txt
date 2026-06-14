@@ -1,0 +1,84 @@
+Accuracy: 90.69%
+Macro F1: 0.9062
+
+                           precision    recall  f1-score   support
+
+                   ADONIS     0.8182    1.0000    0.9000        18
+AFRICAN GIANT SWALLOWTAIL     1.0000    0.9333    0.9655        15
+           AMERICAN SNOOT     0.8333    1.0000    0.9091        15
+                    AN 88     1.0000    1.0000    1.0000        17
+                  APPOLLO     1.0000    0.8889    0.9412        18
+                    ATALA     1.0000    1.0000    1.0000        20
+ BANDED ORANGE HELICONIAN     1.0000    0.8000    0.8889        20
+           BANDED PEACOCK     0.9412    0.9412    0.9412        17
+            BECKERS WHITE     0.8750    0.8750    0.8750        16
+         BLACK HAIRSTREAK     0.9286    0.7647    0.8387        17
+              BLUE MORPHO     0.8750    0.9333    0.9032        15
+        BLUE SPOTTED CROW     0.9444    1.0000    0.9714        17
+           BROWN SIPROETA     0.8571    0.9000    0.8780        20
+            CABBAGE WHITE     0.9444    0.9444    0.9444        18
+          CAIRNS BIRDWING     0.8095    1.0000    0.8947        17
+       CHECQUERED SKIPPER     0.9000    0.9474    0.9231        19
+                 CHESTNUT     0.9444    1.0000    0.9714        17
+                CLEOPATRA     0.9474    0.9474    0.9474        19
+       CLODIUS PARNASSIAN     0.8824    0.8824    0.8824        17
+          CLOUDED SULPHUR     0.8571    0.6667    0.7500        18
+        COMMON BANDED AWL     0.9412    0.9412    0.9412        17
+        COMMON WOOD-NYMPH     1.0000    1.0000    1.0000        18
+              COPPER TAIL     0.7692    0.5263    0.6250        19
+                  CRECENT     1.0000    0.8500    0.9189        20
+            CRIMSON PATCH     0.8667    0.9286    0.8966        14
+            DANAID EGGFLY     0.9444    0.8947    0.9189        19
+             EASTERN COMA     0.8462    0.5789    0.6875        19
+     EASTERN DAPPLE WHITE     0.8235    0.7778    0.8000        18
+       EASTERN PINE ELFIN     1.0000    0.8421    0.9143        19
+          ELBOWED PIERROT     1.0000    0.9375    0.9677        16
+              GOLD BANDED     1.0000    0.9333    0.9655        15
+             GREAT EGGFLY     0.7778    0.8750    0.8235        16
+                GREAT JAY     0.9474    0.9474    0.9474        19
+ GREEN CELLED CATTLEHEART     1.0000    0.8333    0.9091        18
+          GREY HAIRSTREAK     0.8000    0.9412    0.8649        17
+            INDRA SWALLOW     0.8462    0.6875    0.7586        16
+          IPHICLUS SISTER     1.0000    0.8947    0.9444        19
+                    JULIA     0.8889    1.0000    0.9412        16
+             LARGE MARBLE     0.7500    0.7500    0.7500        16
+                MALACHITE     0.8333    1.0000    0.9091        15
+         MANGROVE SKIPPER     0.9444    1.0000    0.9714        17
+                   MESTRA     0.6800    1.0000    0.8095        17
+                METALMARK     0.9333    0.9333    0.9333        15
+   MILBERTS TORTOISESHELL     0.9412    0.8421    0.8889        19
+                  MONARCH     0.9474    1.0000    0.9730        18
+           MOURNING CLOAK     0.9615    0.9615    0.9615        26
+           ORANGE OAKLEAF     0.9444    1.0000    0.9714        17
+               ORANGE TIP     0.8571    0.9474    0.9000        19
+          ORCHARD SWALLOW     0.9167    0.7333    0.8148        15
+             PAINTED LADY     0.8421    1.0000    0.9143        16
+               PAPER KITE     1.0000    1.0000    1.0000        18
+                  PEACOCK     1.0000    0.9412    0.9697        17
+               PINE WHITE     1.0000    0.8824    0.9375        17
+         PIPEVINE SWALLOW     0.9444    1.0000    0.9714        17
+                 POPINJAY     1.0000    0.9412    0.9697        17
+        PURPLE HAIRSTREAK     0.9375    0.9375    0.9375        16
+          PURPLISH COPPER     0.6667    0.7778    0.7179        18
+            QUESTION MARK     0.6364    0.9333    0.7568        15
+              RED ADMIRAL     0.9286    0.8125    0.8667        16
+              RED CRACKER     1.0000    0.9474    0.9730        19
+              RED POSTMAN     0.8095    0.9444    0.8718        18
+       RED SPOTTED PURPLE     0.9412    0.9412    0.9412        17
+           SCARCE SWALLOW     1.0000    1.0000    1.0000        20
+      SILVER SPOT SKIPPER     1.0000    0.9412    0.9697        17
+            SLEEPY ORANGE     0.7917    0.8636    0.8261        22
+                SOOTYWING     1.0000    0.7778    0.8750        18
+         SOUTHERN DOGFACE     0.8889    0.9412    0.9143        17
+           STRAITED QUEEN     0.8947    1.0000    0.9444        17
+        TROPICAL LEAFWING     1.0000    0.7059    0.8276        17
+       TWO BARRED FLASHER     0.8333    1.0000    0.9091        15
+                   ULYSES     1.0000    0.9412    0.9697        17
+                  VICEROY     1.0000    1.0000    1.0000        16
+               WOOD SATYR     0.9333    1.0000    0.9655        14
+      YELLOW SWALLOW TAIL     0.8750    0.9333    0.9032        15
+          ZEBRA LONG WING     1.0000    1.0000    1.0000        15
+
+                 accuracy                         0.9069      1300
+                macro avg     0.9126    0.9086    0.9062      1300
+             weighted avg     0.9140    0.9069    0.9061      1300

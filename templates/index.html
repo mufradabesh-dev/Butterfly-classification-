@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Butterfly Classifier — AI Species Identifier</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:         #0b0f1a;
+    --bg-card:    #111827;
+    --bg-card2:   #1a2236;
+    --border:     rgba(255,255,255,0.08);
+    --accent:     #7c5cfc;
+    --accent2:    #22d3ee;
+    --gold:       #f59e0b;
+    --text:       #e2e8f0;
+    --text-muted: #64748b;
+    --green:      #10b981;
+    --red:        #ef4444;
+    --radius:     14px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 60% 50% at 20% 10%, rgba(124,92,252,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(34,211,238,0.08) 0%, transparent 60%);
+  }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 0 32px;
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .header__left { display: flex; align-items: center; gap: 16px; }
+  .logo {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 0 24px rgba(124,92,252,0.4);
+  }
+  .header__title { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.5px; }
+  .header__title span { color: var(--accent2); }
+  .header__sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--text-muted); transition: background 0.3s;
+  }
+  .dot.online  { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.offline { background: var(--red); }
+
+  /* ── Main grid ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 32px;
+  }
+  @media (max-width: 720px) { .main { grid-template-columns: 1fr; } }
+
+  /* ── Panel ── */
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  .eyebrow {
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 6px;
+  }
+  .panel-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+  .panel-hint  { font-size: 0.83rem; color: var(--text-muted); margin-bottom: 22px; line-height: 1.5; }
+
+  /* ── Dropzone ── */
+  .dropzone {
+    border: 2px dashed rgba(124,92,252,0.35);
+    border-radius: 12px;
+    min-height: 210px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(124,92,252,0.04);
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: rgba(124,92,252,0.10); }
+
+  .dz-inner { text-align: center; padding: 32px 24px; }
+  .dz-icon  { font-size: 3rem; opacity: 0.4; margin-bottom: 12px; }
+  .dz-text  { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; }
+
+  .dz-preview { width: 100%; padding: 10px; position: relative; }
+  .dz-preview img {
+    width: 100%; height: 210px; object-fit: contain;
+    display: block; border-radius: 10px;
+  }
+  .change-btn {
+    position: absolute; top: 18px; right: 18px;
+    background: rgba(0,0,0,0.65);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.75rem; padding: 5px 10px;
+    border-radius: 6px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .change-btn:hover { background: rgba(124,92,252,0.5); }
+
+  /* ── Buttons ── */
+  .btn-browse {
+    background: var(--accent); color: #fff;
+    border: none; padding: 10px 20px;
+    border-radius: 8px; font-size: 0.88rem;
+    font-weight: 600; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-browse:hover { background: #6847e8; }
+
+  .btn-analyze {
+    width: 100%; padding: 14px;
+    font-size: 1rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    color: #fff; border: none; border-radius: 12px;
+    cursor: pointer; letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .btn-analyze:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(124,92,252,0.4);
+  }
+  .btn-analyze:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  .model-tag {
+    margin-top: 12px; text-align: center;
+    font-size: 0.78rem; color: var(--text-muted);
+  }
+  .model-tag b { color: var(--accent); }
+
+  /* ── Results states ── */
+  .state {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 280px; text-align: center; gap: 12px;
+  }
+  .state-icon  { font-size: 3.5rem; opacity: 0.2; }
+  .state-title { font-size: 1rem; font-weight: 600; color: var(--text-muted); }
+  .state-hint  { font-size: 0.82rem; color: var(--text-muted); opacity: 0.7; }
+
+  .spinner {
+    width: 44px; height: 44px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-box {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 10px; padding: 20px; text-align: center;
+  }
+  .error-title { font-weight: 700; color: #f87171; margin-bottom: 8px; }
+  .error-msg   { font-size: 0.85rem; color: var(--text-muted); }
+
+  /* ── Top result card ── */
+  .top-card {
+    background: linear-gradient(135deg, rgba(124,92,252,0.15), rgba(34,211,238,0.08));
+    border: 1px solid rgba(124,92,252,0.3);
+    border-radius: 12px; padding: 20px; margin-bottom: 16px;
+  }
+  .top-label   { font-size: 0.72rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent2); margin-bottom: 8px; }
+  .top-species { font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 14px; line-height: 1.2; }
+
+  .conf-row { display: flex; align-items: center; gap: 12px; }
+  .conf-bar {
+    flex: 1; height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px; overflow: hidden;
+  }
+  .conf-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    width: 0%;
+  }
+  .conf-val { font-size: 1.1rem; font-weight: 700; color: var(--accent2); min-width: 52px; text-align: right; }
+
+  /* ── Rank list ── */
+  .rank-list { display: flex; flex-direction: column; gap: 8px; }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center; gap: 12px;
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+    transition: border-color 0.2s;
+  }
+  .rank-row:hover { border-color: rgba(124,92,252,0.35); }
+  .rank-num { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-align: center; }
+  .rank-row:first-child .rank-num { color: var(--gold); }
+  .rank-name { font-size: 0.88rem; font-weight: 600; }
+  .rank-pct  { font-size: 0.82rem; font-weight: 700; color: var(--accent); min-width: 46px; text-align: right; }
+
+  .mini-bar {
+    grid-column: 2 / 4; height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 99px; overflow: hidden; margin-top: 2px;
+  }
+  .mini-fill {
+    height: 100%; background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.6s ease; width: 0%;
+  }
+  .rank-row:first-child .mini-fill { background: var(--gold); }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; margin-top: 48px;
+    padding-top: 24px; border-top: 1px solid var(--border);
+    font-size: 0.78rem; color: var(--text-muted); line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header__left">
+      <div class="logo">🦋</div>
+      <div>
+        <div class="header__title">Butterfly <span>Classifier</span></div>
+        <div class="header__sub">Deep Learning Species Identifier · TensorFlow / Keras · 75 Species</div>
+      </div>
+    </div>
+    <div class="status-pill">
+      <div class="dot" id="dot"></div>
+      <span id="statusText">Connecting...</span>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Left: Upload -->
+    <section class="panel">
+      <div class="eyebrow">Specimen Input</div>
+      <div class="panel-title">Upload Image</div>
+      <div class="panel-hint">Upload a butterfly photo — the AI model will identify its species.</div>
+
+      <input type="file" id="fileInput" accept="image/*" hidden>
+
+      <div class="dropzone" id="dropzone">
+        <div id="dzEmpty" class="dz-inner">
+          <div class="dz-icon">🖼️</div>
+          <div class="dz-text">Drag & drop image here or</div>
+          <button class="btn-browse" id="browseBtn">Browse File</button>
+        </div>
+        <div id="dzPreview" class="dz-preview" style="display:none;">
+          <img id="previewImg" alt="Preview">
+          <button class="change-btn" id="changeBtn">Change Image</button>
+        </div>
+      </div>
+
+      <button class="btn-analyze" id="analyzeBtn" disabled>🔍 Analyze Species</button>
+
+      <div class="model-tag" id="modelTag" style="display:none;">
+        Model used: <b id="modelUsed">—</b>
+      </div>
+    </section>
+
+    <!-- Right: Results -->
+    <section class="panel">
+      <div class="eyebrow">Classification Output</div>
+      <div class="panel-title">Species Prediction</div>
+      <div class="panel-hint">AI model analysis results will appear here.</div>
+
+      <!-- Empty state -->
+      <div id="stEmpty" class="state">
+        <div class="state-icon">🦋</div>
+        <div class="state-title">No Results Yet</div>
+        <div class="state-hint">Upload an image and click Analyze Species</div>
+      </div>
+
+      <!-- Loading state -->
+      <div id="stLoading" class="state" style="display:none;">
+        <div class="spinner"></div>
+        <div class="state-title">Analyzing image...</div>
+      </div>
+
+      <!-- Error state -->
+      <div id="stError" style="display:none;">
+        <div class="error-box">
+          <div class="error-title">⚠️ Error</div>
+          <div class="error-msg" id="errMsg"></div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="stResults" style="display:none;">
+        <div class="top-card">
+          <div class="top-label">Top Predicted Species</div>
+          <div class="top-species" id="topSpecies">—</div>
+          <div class="conf-row">
+            <div class="conf-bar"><div class="conf-fill" id="topBar"></div></div>
+            <div class="conf-val" id="topConf">0%</div>
+          </div>
+        </div>
+        <div class="rank-list" id="rankList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    🦋 Butterfly Classifier &nbsp;·&nbsp; VGG16 Transfer Learning &nbsp;·&nbsp; 75 Species &nbsp;·&nbsp; TensorFlow / Keras<br>
+    Deep Learning — Butterfly &amp; Moth Image Classification Project
+  </footer>
+
+</div>
+
+<script>
+  let selectedFile = null;
+
+  const fileInput  = document.getElementById('fileInput');
+  const dropzone   = document.getElementById('dropzone');
+  const dzEmpty    = document.getElementById('dzEmpty');
+  const dzPreview  = document.getElementById('dzPreview');
+  const previewImg = document.getElementById('previewImg');
+  const browseBtn  = document.getElementById('browseBtn');
+  const changeBtn  = document.getElementById('changeBtn');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const modelTag   = document.getElementById('modelTag');
+  const modelUsed  = document.getElementById('modelUsed');
+  const dot        = document.getElementById('dot');
+  const statusText = document.getElementById('statusText');
+
+  const stEmpty   = document.getElementById('stEmpty');
+  const stLoading = document.getElementById('stLoading');
+  const stError   = document.getElementById('stError');
+  const stResults = document.getElementById('stResults');
+  const errMsg    = document.getElementById('errMsg');
+  const topSpecies= document.getElementById('topSpecies');
+  const topBar    = document.getElementById('topBar');
+  const topConf   = document.getElementById('topConf');
+  const rankList  = document.getElementById('rankList');
+
+  // Health check
+  async function checkHealth() {
+    try {
+      const res  = await fetch('/api/health');
+      const data = await res.json();
+      if (data.status === 'ok') {
+        dot.className    = 'dot online';
+        statusText.textContent = `Online · ${data.species} species`;
+      } else { setOffline(); }
+    } catch { setOffline(); }
+  }
+  function setOffline() {
+    dot.className = 'dot offline';
+    statusText.textContent = 'Server offline';
+  }
+
+  // File pick
+  browseBtn.addEventListener('click', () => fileInput.click());
+  changeBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+  dropzone.addEventListener('click', () => { if (!selectedFile) fileInput.click(); });
+  fileInput.addEventListener('change', (e) => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+
+  // Drag & drop
+  dropzone.addEventListener('dragover',  (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', ()  => dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault(); dropzone.classList.remove('drag');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) loadFile(f);
+  });
+
+  function loadFile(file) {
+    selectedFile = file;
+    previewImg.src = URL.createObjectURL(file);
+    dzEmpty.style.display   = 'none';
+    dzPreview.style.display = 'block';
+    analyzeBtn.disabled     = false;
+    showState('empty');
+    modelTag.style.display  = 'none';
+  }
+
+  // Analyze
+  analyzeBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+    showState('loading');
+    analyzeBtn.disabled = true;
+
+    const form = new FormData();
+    form.append('image', selectedFile);
+
+    try {
+      const res  = await fetch('/api/predict', { method: 'POST', body: form });
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        showState('error');
+        errMsg.textContent = data.error || 'Unknown error occurred.';
+        return;
+      }
+      renderResults(data);
+    } catch {
+      showState('error');
+      errMsg.textContent = 'Cannot connect to server. Make sure app.py is running.';
+    } finally {
+      analyzeBtn.disabled = false;
+    }
+  });
+
+  function renderResults(data) {
+    showState('results');
+    topSpecies.textContent = data.top_species;
+    topConf.textContent    = data.top_conf.toFixed(1) + '%';
+    setTimeout(() => { topBar.style.width = data.top_conf + '%'; }, 80);
+
+    rankList.innerHTML = '';
+    data.predictions.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'rank-row';
+      row.innerHTML = `
+        <div class="rank-num">${i === 0 ? '★' : p.rank}</div>
+        <div class="rank-name">${p.species}</div>
+        <div class="rank-pct">${p.confidence.toFixed(1)}%</div>
+        <div class="mini-bar"><div class="mini-fill" data-w="${p.confidence}"></div></div>
+      `;
+      rankList.appendChild(row);
+      setTimeout(() => {
+        row.querySelector('.mini-fill').style.width = p.confidence + '%';
+      }, 100 + i * 60);
+    });
+
+    modelUsed.textContent  = data.model;
+    modelTag.style.display = 'block';
+  }
+
+  function showState(s) {
+    stEmpty.style.display   = s === 'empty'   ? 'flex'  : 'none';
+    stLoading.style.display = s === 'loading' ? 'flex'  : 'none';
+    stError.style.display   = s === 'error'   ? 'block' : 'none';
+    stResults.style.display = s === 'results' ? 'block' : 'none';
+  }
+
+  checkHealth();
+  setInterval(checkHealth, 30000);
+</script>
+</body>
+</html>
